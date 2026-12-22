@@ -22,13 +22,24 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          accept-android-sdk-licenses: false
+
+      - name: Accept Android licences
+        run: |
+          set +o pipefail
+          yes | sdkmanager --licenses
+
+      - name: Install Android packages
+        run: |
+          sdkmanager "platforms;android-35" "build-tools;35.0.0" "platform-tools"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Fix Compose compiler configuration
+      - name: Configure Compose
         run: |
           cd JioWorkTracker
           sed -i '/id("org.jetbrains.kotlin.android") version/a\    id("org.jetbrains.kotlin.plugin.compose") version "2.0.21" apply false' build.gradle.kts
