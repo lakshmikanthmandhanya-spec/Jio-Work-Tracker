@@ -1,0 +1,45 @@
+name: Build Jio Work Tracker APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Extract project
+        run: unzip -q Jio_Work_Tracker_Android_Project.zip -d .
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Fix Compose compiler configuration
+        run: |
+          cd JioWorkTracker
+          sed -i '/id("org.jetbrains.kotlin.android") version/a\    id("org.jetbrains.kotlin.plugin.compose") version "2.0.21" apply false' build.gradle.kts
+          sed -i '/id("org.jetbrains.kotlin.android")/a\    id("org.jetbrains.kotlin.plugin.compose")' app/build.gradle.kts
+          sed -i '/composeOptions/d' app/build.gradle.kts
+
+      - name: Build APK
+        run: cd JioWorkTracker && gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Jio-Work-Tracker-APK
+          path: JioWorkTracker/app/build/outputs/apk/debug/app-debug.apk
